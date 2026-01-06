@@ -5,19 +5,175 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Group Track Choice Poll</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3"
-  }
-}
-</script>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-gray-50 text-gray-900 min-h-screen">
-    <div id="root"></div>
-<script type="module" src="/index.tsx"></script>
+<body class="bg-gray-50">
+    <div id="app" class="app-container">
+        <!-- Student View -->
+        <div id="student-view" class="view">
+            <header class="text-center mb-10">
+                <h1 class="title">Choose your track</h1>
+                <p class="description">
+                    Each group must choose one track for this course. Please select your group and then choose between the Standard track and the Engagement track. One vote per group.
+                </p>
+            </header>
+
+            <div id="error-message" class="error-banner hidden"></div>
+
+            <form id="poll-form" class="space-y-8">
+                <!-- Step 1 -->
+                <section>
+                    <h2 class="section-title">
+                        <span class="step-num">1</span>
+                        Step 1 – Select your group type
+                    </h2>
+                    <div class="grid-2 gap-4">
+                        <button type="button" class="type-btn" data-type="INGE">INGE</button>
+                        <button type="button" class="type-btn" data-type="GEST">GEST</button>
+                    </div>
+                </section>
+
+                <!-- Step 2 -->
+                <section id="group-selection-section" class="hidden animate-fade-in">
+                    <h2 class="section-title">
+                        <span class="step-num">2</span>
+                        Step 2 – Select your group
+                    </h2>
+                    <div class="select-wrapper">
+                        <select id="group-select" class="form-select">
+                            <option value="">Select your group...</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Step 3 -->
+                <section>
+                    <h2 class="section-title">
+                        <span class="step-num">3</span>
+                        Step 3 – Choose your track
+                    </h2>
+                    <div class="track-options">
+                        <div class="track-card" data-track="Standard track">
+                            <div class="track-header">
+                                <h3 class="track-name">Standard track</h3>
+                                <div class="check-icon hidden">✓</div>
+                            </div>
+                            <p class="track-desc">
+                                Students engage in independent study without organized lectures, with understanding assessed by a final exam mainly featuring multiple-choice questions, promoting self-paced learning.
+                            </p>
+                        </div>
+
+                        <div class="track-card" data-track="Engagement track">
+                            <div class="track-header">
+                                <h3 class="track-name">Engagement track</h3>
+                                <div class="check-icon hidden">✓</div>
+                            </div>
+                            <p class="track-desc">
+                                Students must prepare for each class session, where interactive activities enhance understanding and perspective, with assessments reflecting both preparation and participation.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary w-full">Submit my choice</button>
+            </form>
+        </div>
+
+        <!-- Confirmation View -->
+        <div id="confirm-view" class="view hidden animate-fade-in">
+            <h2 class="title mb-6">Confirm your choice</h2>
+            <div class="confirm-summary space-y-4 mb-8">
+                <div class="summary-item">
+                    <span class="summary-label">Group</span>
+                    <p id="confirm-group" class="summary-value"></p>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Track</span>
+                    <p id="confirm-track" class="summary-value"></p>
+                </div>
+            </div>
+            <div class="flex-row gap-4">
+                <button id="final-confirm-btn" class="btn btn-primary flex-1">Confirm</button>
+                <button id="cancel-confirm-btn" class="btn btn-secondary flex-1">Go back</button>
+            </div>
+        </div>
+
+        <!-- Success View -->
+        <div id="success-view" class="view hidden text-center animate-zoom-in">
+            <div class="success-icon">✓</div>
+            <h1 class="title mb-4">Your choice has been recorded.</h1>
+            <p class="description mb-8">Thank you for participating in the track selection.</p>
+            <button id="back-to-form-btn" class="link-btn">Back to form</button>
+        </div>
+
+        <!-- Teacher View -->
+        <div id="teacher-view" class="view hidden animate-fade-in">
+            <div class="teacher-header mb-10">
+                <div class="header-text">
+                    <h1 class="title">Poll Results – Group Track Choices</h1>
+                    <p class="description">Review student group choices and export the data for grading.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="refresh-btn" class="btn btn-outline flex items-center">
+                        <span class="icon">↻</span> Refresh
+                    </button>
+                    <button id="export-btn" class="btn btn-success flex items-center">
+                        <span class="icon">⬇</span> Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <section class="results-stats card p-6 mb-10">
+                <h2 class="card-title">Summary by group type and track</h2>
+                <div class="grid-2 gap-8">
+                    <div id="stats-inge">
+                        <h3 class="stats-label">INGE Groups</h3>
+                        <div class="stats-row"><span>Standard track</span><span class="badge" id="inge-std-count">0</span></div>
+                        <div class="stats-row"><span>Engagement track</span><span class="badge badge-blue" id="inge-eng-count">0</span></div>
+                    </div>
+                    <div id="stats-gest">
+                        <h3 class="stats-label">GEST Groups</h3>
+                        <div class="stats-row"><span>Standard track</span><span class="badge" id="gest-std-count">0</span></div>
+                        <div class="stats-row"><span>Engagement track</span><span class="badge badge-blue" id="gest-eng-count">0</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="results-table-wrapper card overflow-hidden">
+                <table class="w-full results-table">
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Track</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <footer class="app-footer">
+            <p class="footer-text">University Course Management System</p>
+            <button id="toggle-mode-btn" class="admin-btn">Teacher Access</button>
+        </footer>
+    </div>
+
+    <!-- Modal for CSV -->
+    <div id="csv-modal" class="modal hidden">
+        <div class="modal-content animate-zoom-in">
+            <button id="close-modal-btn" class="close-btn">&times;</button>
+            <h3 class="modal-title">Copy CSV Data</h3>
+            <p class="modal-desc">Paste this into Excel or Google Sheets.</p>
+            <textarea id="csv-textarea" readonly class="csv-area"></textarea>
+            <div class="modal-actions">
+                <button id="copy-csv-btn" class="btn btn-primary">Copy to Clipboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
