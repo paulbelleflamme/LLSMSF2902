@@ -3,6 +3,7 @@
     // --- Data Configuration ---
     const INGE_GROUPS = Array.from({ length: 35 }, (_, i) => `INGE${i + 1}`);
     const GEST_GROUPS = Array.from({ length: 23 }, (_, i) => `GEST${i + 1}`);
+    const CEMS_GROUPS = Array.from({ length: 6 }, (_, i) => `CEMS${(i + 1).toString().padStart(2, '0')}`);
     const STORAGE_KEY = 'poll_results_v1';
 
     // --- State Management ---
@@ -64,7 +65,11 @@
     }
 
     function updateGroupOptions(type) {
-        const groups = type === 'INGE' ? INGE_GROUPS : GEST_GROUPS;
+        let groups = [];
+        if (type === 'INGE') groups = INGE_GROUPS;
+        else if (type === 'GEST') groups = GEST_GROUPS;
+        else if (type === 'CEMS') groups = CEMS_GROUPS;
+
         groupSelect.innerHTML = '<option value="">Select your group...</option>';
         groups.forEach(g => {
             const opt = document.createElement('option');
@@ -90,7 +95,8 @@
         
         const stats = {
             inge: { std: 0, eng: 0 },
-            gest: { std: 0, eng: 0 }
+            gest: { std: 0, eng: 0 },
+            cems: { std: 0, eng: 0 }
         };
 
         tbody.innerHTML = '';
@@ -100,8 +106,10 @@
         } else {
             sortedVotes.forEach(v => {
                 const type = v.groupType.toLowerCase();
-                if (v.track === 'Standard track') stats[type].std++;
-                else stats[type].eng++;
+                if (stats[type]) {
+                    if (v.track === 'Standard track') stats[type].std++;
+                    else stats[type].eng++;
+                }
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
@@ -121,6 +129,8 @@
         document.getElementById('inge-eng-count').textContent = stats.inge.eng;
         document.getElementById('gest-std-count').textContent = stats.gest.std;
         document.getElementById('gest-eng-count').textContent = stats.gest.eng;
+        document.getElementById('cems-std-count').textContent = stats.cems.std;
+        document.getElementById('cems-eng-count').textContent = stats.cems.eng;
     }
 
     function getCsv() {

@@ -41,7 +41,6 @@ body {
     padding: 3rem 1rem 5rem;
     min-height: 100vh;
     display: flex;
-    flex-col: column;
     flex-direction: column;
 }
 
@@ -90,6 +89,11 @@ body {
 .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
 }
 
 .gap-4 { gap: 1rem; }
@@ -493,7 +497,7 @@ body {
 }
 
 @media (max-width: 640px) {
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
     .flex-row { flex-direction: column; }
     .teacher-header { flex-direction: column; }
 }
