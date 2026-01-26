@@ -3,6 +3,7 @@
     // --- Data Configuration ---
     const INGE_GROUPS = Array.from({ length: 35 }, (_, i) => `INGE${i + 1}`);
     const GEST_GROUPS = Array.from({ length: 23 }, (_, i) => `GEST${i + 1}`);
+    // Generates CEMS01, CEMS02, ..., CEMS06
     const CEMS_GROUPS = Array.from({ length: 6 }, (_, i) => `CEMS${(i + 1).toString().padStart(2, '0')}`);
     const STORAGE_KEY = 'poll_results_v1';
 
@@ -64,11 +65,18 @@
         errorBanner.classList.add('hidden');
     }
 
+    /**
+     * Updates Step 2 dropdown options based on selected group type
+     */
     function updateGroupOptions(type) {
         let groups = [];
-        if (type === 'INGE') groups = INGE_GROUPS;
-        else if (type === 'GEST') groups = GEST_GROUPS;
-        else if (type === 'CEMS') groups = CEMS_GROUPS;
+        if (type === 'INGE') {
+            groups = INGE_GROUPS;
+        } else if (type === 'GEST') {
+            groups = GEST_GROUPS;
+        } else if (type === 'CEMS') {
+            groups = CEMS_GROUPS;
+        }
 
         groupSelect.innerHTML = '<option value="">Select your group...</option>';
         groups.forEach(g => {
@@ -77,6 +85,8 @@
             opt.textContent = g;
             groupSelect.appendChild(opt);
         });
+        
+        // Show the group selection section once a type is chosen
         groupSection.classList.remove('hidden');
     }
 
@@ -125,12 +135,13 @@
             });
         }
 
-        document.getElementById('inge-std-count').textContent = stats.inge.std;
-        document.getElementById('inge-eng-count').textContent = stats.inge.eng;
-        document.getElementById('gest-std-count').textContent = stats.gest.std;
-        document.getElementById('gest-eng-count').textContent = stats.gest.eng;
-        document.getElementById('cems-std-count').textContent = stats.cems.std;
-        document.getElementById('cems-eng-count').textContent = stats.cems.eng;
+        // Update stat counters
+        if (document.getElementById('inge-std-count')) document.getElementById('inge-std-count').textContent = stats.inge.std;
+        if (document.getElementById('inge-eng-count')) document.getElementById('inge-eng-count').textContent = stats.inge.eng;
+        if (document.getElementById('gest-std-count')) document.getElementById('gest-std-count').textContent = stats.gest.std;
+        if (document.getElementById('gest-eng-count')) document.getElementById('gest-eng-count').textContent = stats.gest.eng;
+        if (document.getElementById('cems-std-count')) document.getElementById('cems-std-count').textContent = stats.cems.std;
+        if (document.getElementById('cems-eng-count')) document.getElementById('cems-eng-count').textContent = stats.cems.eng;
     }
 
     function getCsv() {
@@ -205,7 +216,6 @@
     });
 
     backToFormBtn.addEventListener('click', () => {
-        // Reset state for new vote if needed, or just refresh page
         location.reload();
     });
 
